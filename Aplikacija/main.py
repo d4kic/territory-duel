@@ -416,3 +416,4 @@ if __name__ == "__main__":
 #pomocne susedi, polja_igraca, velicina_regiona, boja_regiona, regioni_se_dodiruju, protivnik
 #kad dozvoljeni_potezi bude implementirano treba da se doda u _start ima komentar
 #self.dozvoljene = set(dozvoljeni_potezi(stanje, self.na_potezu))
+#Ne sme da se kreira tabla koja ima istu susednu boju pored igraca kao sto je njegova boja (znaci kad se kreira tabla ne sme tvoja boja da bude odmah pored tebe)
