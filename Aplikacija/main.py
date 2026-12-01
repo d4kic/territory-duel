@@ -33,9 +33,9 @@ def broj_polja(status_polja, igrac):
     return sum(red.count(igrac) for red in status_polja)
 
 def proveri_kraj(clr, status_polja, na_potezu):
-    int p1count = broj_polja(status_polja, P1)
-    int p2count = broj_polja(status_polja, P2)
-    
+    p1count = broj_polja(status_polja, P1)
+    p2count = broj_polja(status_polja, P2)
+
     if (p1count == 0):
         return P2
     if (p2count == 0):
