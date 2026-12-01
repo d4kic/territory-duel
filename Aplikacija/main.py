@@ -1,9 +1,16 @@
 import random
 
 NEUTRAL, P1, P2 = 0, 1, 2
+BOJE = [
+    "#1c376a", "#801172", "#80ad2e", "#e36887", "#c6ab8a",
+    "#696f61", "#b8bcf3", "#69b19e", "#661bd5", "#0087b5",
+    "#ab8c18", "#e58700", "#9a18d0", "#a41a54", "#0b616f"
+]
 
 def stanje_igre(n, k):
-    clr = [[random.randrange(k) for i in range(n)] for j in range(n)]
+    clr = [[BOJE[random.randrange(k)] for i in range(n)] for i in range(n)]
+    while clr[0][0] == clr[-1][-1]:
+        clr[0][0] = BOJE[random.randrange(k)]
     status_polja = [[NEUTRAL] * n for i in range(n)]
     status_polja[0][0] = P1
     status_polja[-1][-1] = P2
