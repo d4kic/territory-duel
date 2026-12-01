@@ -33,7 +33,7 @@ def get_potezi(clr, status_polja, na_potezu):
             if status_polja[i][j] == na_potezu:
                 for si, sj in get_susedni(len(clr), i, j):
                     if status_polja[si][sj] != na_potezu:
-                        potezi.add((si, sj))
+                        potezi.add(clr[si][sj])
     return potezi
 
 def broj_polja(status_polja, igrac):
