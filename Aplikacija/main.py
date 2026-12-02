@@ -9,9 +9,7 @@ MAX_N = 30
 MIN_K = 2
 MAX_K = 15
 
-NEUTRALNO = 0
-P1 = 1
-P2 = 2
+NEUTRALNO, P1, P2 = 0, 1, 2
 
 COVEK = "covek"
 RACUNAR = "racunar"
@@ -101,7 +99,8 @@ class IgraGUI:
         self.k = 8
 
         # polje je [boja, vlasnik], vlasnik: 0 - neutralno, 1 - P1, 2 - P2
-        self.tabla = []
+        self.clr = []
+        self.vlasnici = []
         self.paleta = []
 
         self.na_potezu = P1
@@ -272,16 +271,8 @@ class IgraGUI:
         self.na_potezu = prvi
         self.paleta = PALETA_BOJA[:k]
 
-        # privremena tabla dok se ne ubaci kreiraj_pocetno_stanje
-        self.tabla = [
-            [[random.randrange(k), NEUTRALNO] for _ in range(n)]
-            for _ in range(n)
-        ]
-        self.tabla[0][0][1] = P1
-        self.tabla[n - 1][n - 1][1] = P2
-
-        # ovde ide dozvoljeni_potezi(stanje, igrac) kad bude gotovo
-        self.dozvoljene = None
+        self.clr, self.vlasnici = stanje_igre(n, k)
+        self.dozvoljene = get_potezi(self.clr, self.vlasnici, self.na_potezu)
 
         self._ekran_igre()
 
@@ -342,8 +333,8 @@ class IgraGUI:
         self._crtaj_tablu()
         self._crtaj_paletu()
 
-        vel_p1 = sum(polje[1] == P1 for red in self.tabla for polje in red)
-        vel_p2 = sum(polje[1] == P2 for red in self.tabla for polje in red)
+        vel_p1 = broj_polja(self.vlasnici, P1)
+        vel_p2 = broj_polja(self.vlasnici, P2)
 
         self.rezultat.config(
             text=f"P1 (crni): {vel_p1} polja   |   P2 (beli): {vel_p2} polja"
@@ -369,14 +360,15 @@ class IgraGUI:
         for r in range(self.n):
             for c in range(self.n):
 
-                boja, vlasnik = self.tabla[r][c]
+                boja = self.clr[r][c]
+                vlasnik = self.vlasnici[r][c]
 
                 x = c * v
                 y = r * v
 
                 cv.create_rectangle(
                     x + 1, y + 1, x + v - 1, y + v - 1,
-                    fill=self.paleta[boja],
+                    fill=boja,
                     outline=""
                 )
 
@@ -402,7 +394,7 @@ class IgraGUI:
             x = i * (self.SIRINA_BOJE + self.RAZMAK) + self.POMERAJ
             y = self.POMERAJ
 
-            dozvoljena = self.dozvoljene is None or i in self.dozvoljene
+            dozvoljena = self.dozvoljene is None or self.paleta[i] in self.dozvoljene
 
             cv.create_rectangle(
                 x, y,
@@ -446,7 +438,7 @@ class IgraGUI:
             self.poruka.config(text="Sada nije potez coveka.")
             return
 
-        if self.dozvoljene is not None and boja not in self.dozvoljene:
+        if self.dozvoljene is not None and self.paleta[boja] not in self.dozvoljene:
             self.poruka.config(text=f"Boja {boja} nije dozvoljena.")
             return
 
@@ -464,12 +456,12 @@ if __name__ == "__main__":
 
 
 #todo:
-#stanje  [boja,vlasnik]
-#dozvoljeni_potezi(stanje,igrac)
-#kreiraj_pocetno_stanje(n,k,prvi_igrac)
+#stanje  [boja,vlasnik] DONE
+#dozvoljeni_potezi(stanje,igrac) DONE
+#kreiraj_pocetno_stanje(n,k,prvi_igrac) DONE
 #potez_ispravan(stanje,boja)
-#kraj_igre(stanje)
+#kraj_igre(stanje) DONE
 #pomocne susedi, polja_igraca, velicina_regiona, boja_regiona, regioni_se_dodiruju, protivnik
-#kad dozvoljeni_potezi bude implementirano treba da se doda u _start ima komentar
-#self.dozvoljene = set(dozvoljeni_potezi(stanje, self.na_potezu))
-#Ne sme da se kreira tabla koja ima istu susednu boju pored igraca kao sto je njegova boja (znaci kad se kreira tabla ne sme tvoja boja da bude odmah pored tebe)
+#kad dozvoljeni_potezi bude implementirano treba da se doda u _start ima komentar DONE
+#self.dozvoljene = set(dozvoljeni_potezi(stanje, self.na_potezu)) DONE
+#Ne sme da se kreira tabla koja ima istu susednu boju pored igraca kao sto je njegova boja (znaci kad se kreira tabla ne sme tvoja boja da bude odmah pored tebe) DONE
