@@ -453,15 +453,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-#todo:
-#stanje  [boja,vlasnik] DONE
-#dozvoljeni_potezi(stanje,igrac) DONE
-#kreiraj_pocetno_stanje(n,k,prvi_igrac) DONE
-#potez_ispravan(stanje,boja)
-#kraj_igre(stanje) DONE
-#pomocne susedi, polja_igraca, velicina_regiona, boja_regiona, regioni_se_dodiruju, protivnik
-#kad dozvoljeni_potezi bude implementirano treba da se doda u _start ima komentar DONE
-#self.dozvoljene = set(dozvoljeni_potezi(stanje, self.na_potezu)) DONE
-#Ne sme da se kreira tabla koja ima istu susednu boju pored igraca kao sto je njegova boja (znaci kad se kreira tabla ne sme tvoja boja da bude odmah pored tebe) DONE
