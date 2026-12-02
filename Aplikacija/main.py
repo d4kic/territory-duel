@@ -9,8 +9,13 @@ BOJE = [
 
 def stanje_igre(n, k):
     clr = [[BOJE[random.randrange(k)] for i in range(n)] for i in range(n)]
-    while clr[0][0] == clr[-1][-1]:
-        clr[0][0] = BOJE[random.randrange(k)]
+    if k == 2:
+        clr[-1][-1] = clr[0][0]
+
+    for pi, pj in ((0, 0), (n - 1, n - 1)):
+        for si, sj in get_susedni(n, pi, pj):
+            while clr[si][sj] in (clr[0][0], clr[-1][-1]):
+                clr[si][sj] = BOJE[random.randrange(k)]
     status_polja = [[NEUTRAL] * n for i in range(n)]
     status_polja[0][0] = P1
     status_polja[-1][-1] = P2
@@ -58,7 +63,7 @@ def proveri_kraj(clr, status_polja, na_potezu):
     return None
 
 
-clr, status = stanje_igre(n=5, k=15)
+clr, status = stanje_igre(n=2, k=2)
 print("Boje:")
 [print(red) for red in clr]
 print("Status igre:")
