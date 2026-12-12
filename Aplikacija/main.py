@@ -1,5 +1,6 @@
 import tkinter as tk
 import random
+import json
 
 # konstante
 
@@ -80,6 +81,16 @@ def proveri_kraj(clr, status_polja, na_potezu):
         return None
 
     return None
+
+def sacuvaj(putanja, clr, status_polja, na_potezu, paleta):
+    n = len(clr)
+    podaci = {
+        "palette": {str(i): boja for i, boja in enumerate(paleta)},
+        "board": [[[paleta.index(clr[i][j]), status_polja[i][j]] for j in range(n)] for i in range(n)],
+        "current_player": na_potezu,
+    }
+    with open(putanja, "w") as f:
+        json.dump(podaci, f)
 
 # GUI
 
