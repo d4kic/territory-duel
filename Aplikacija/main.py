@@ -106,28 +106,28 @@ def ucitaj(putanja):
         n = len(tabla)
         k = len(paleta)
         if not (MIN_N <= n <= MAX_N and MIN_K <= k <= MAX_K and na_potezu in (P1, P2)):
-            raise ValueError
+            return None
 
         clr = []
         status = []
         for red in tabla:
             if len(red) != n:
-                raise ValueError("Tabla nije NxN")
+                return None
             clr_red = []
             status_red = []
             for polje in red:
                 boja = polje[0]
                 igrac = polje[1]
                 if not 0 <= boja < k:
-                    raise ValueError
+                    return None
                 if igrac not in (NEUTRALNO, P1, P2):
-                    raise ValueError
+                    return None
                 clr_red.append(paleta[boja])
                 status_red.append(igrac)
             clr.append(clr_red)
             status.append(status_red)
     except (KeyError, TypeError):
-        raise ValueError
+        return None
 
     return paleta, clr, status, na_potezu
 
