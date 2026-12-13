@@ -50,9 +50,6 @@ def get_susedni(n, i, j):
     return res
 
 def get_potezi(clr, status_polja, na_potezu):
-    if na_potezu == 0:
-        return None
-
     potezi = set()
     for i in range(len(clr)):
         for j in range(len(clr)):
@@ -83,12 +80,13 @@ def proveri_kraj(clr, status_polja, na_potezu):
 
     return None
 
-def sacuvaj(putanja, clr, status_polja, na_potezu, paleta):
+def sacuvaj(putanja, clr, status_polja, na_potezu, paleta, tipovi):
     n = len(clr)
     podaci = {
         "palette": {str(i): boja for i, boja in enumerate(paleta)},
         "board": [[[paleta.index(clr[i][j]), status_polja[i][j]] for j in range(n)] for i in range(n)],
         "current_player": na_potezu,
+        "players": {"1": tipovi[P1], "2": tipovi[P2]}
     }
     with open(putanja, "w") as f:
         json.dump(podaci, f)
@@ -100,6 +98,11 @@ def ucitaj(putanja):
     try:
         tabla = podaci["board"]
         na_potezu = podaci["current_player"]
+        tip1 = podaci["players"]["1"]
+        tip2 = podaci["players"]["2"]
+        if tip1 not in (COVEK, RACUNAR) or tip2 not in (COVEK, RACUNAR):
+            return None
+        tipovi = {P1: tip1, P2: tip2}
         paleta = []
         for i in range(len(podaci["palette"])):
             paleta.append(podaci["palette"][str(i)])
@@ -130,7 +133,7 @@ def ucitaj(putanja):
     except (KeyError, TypeError):
         return None
 
-    return paleta, clr, status, na_potezu
+    return paleta, clr, status, na_potezu, tipovi
 
 # GUI
 
@@ -159,9 +162,6 @@ class IgraGUI:
 
         # boje koje se mogu izabrati, None znaci sve
         self.dozvoljene = None
-
-        self.trenutna_boja_P1 = None
-        self.trenutna_boja_P2 = None
 
         self.vel = 30
 
@@ -326,10 +326,6 @@ class IgraGUI:
         self.clr, self.vlasnici = stanje_igre(n, k)
         self.dozvoljene = get_potezi(self.clr, self.vlasnici, self.na_potezu)
 
-        #ove vrednosti za trenutne boje se trebaju prebace u UCITAJ funkciju i da se ocitaju iz json fajl jana
-        self.trenutna_boja_P1 = self.clr[0][0]
-        self.trenutna_boja_P2 = self.clr[n - 1][n - 1]
-
         self._ekran_igre()
 
     def _postavi_tipove(self):
@@ -359,11 +355,10 @@ class IgraGUI:
             self.greska.config(text="Neispravan fajl.")
             return
 
-        self.paleta, self.clr, self.vlasnici, self.na_potezu = rezultat
+        self.paleta, self.clr, self.vlasnici, self.na_potezu, self.tipovi = rezultat
         self.n = len(self.clr)
         self.k = len(self.paleta)
 
-        self._postavi_tipove()
         self.dozvoljene = get_potezi(self.clr, self.vlasnici, self.na_potezu)
 
         self._ekran_igre()
@@ -375,7 +370,7 @@ class IgraGUI:
         if not putanja:
             return
 
-        sacuvaj(putanja, self.clr, self.vlasnici, self.na_potezu, self.paleta)
+        sacuvaj(putanja, self.clr, self.vlasnici, self.na_potezu, self.paleta, self.tipovi)
         self.poruka.config(text="Igra sacuvana.")
 
     #main ekran
@@ -549,12 +544,8 @@ class IgraGUI:
         if self.dozvoljene is not None and self.paleta[boja] not in self.dozvoljene:
             self.poruka.config(text=f"Boja {boja} nije dozvoljena.")
             return
-        # ovde ide primena poteza kad bude gotovo
+
         izabrana_boja = self.paleta[boja]
-        if self.na_potezu == P1:
-            self.trenutna_boja_P1 = izabrana_boja
-        else:
-            self.trenutna_boja_P2 = izabrana_boja
 
         red = []
         for i in range(self.n):
