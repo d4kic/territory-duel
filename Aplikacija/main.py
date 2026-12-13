@@ -159,6 +159,9 @@ class IgraGUI:
         # boje koje se mogu izabrati, None znaci sve
         self.dozvoljene = None
 
+        self.trenutna_boja_P1 = None
+        self.trenutna_boja_P2 = None
+
         self.vel = 30
 
         self._ekran_parametara()
@@ -323,6 +326,10 @@ class IgraGUI:
 
         self.clr, self.vlasnici = stanje_igre(n, k)
         self.dozvoljene = get_potezi(self.clr, self.vlasnici, self.na_potezu)
+
+        #ove vrednosti za trenutne boje se trebaju prebace u UCITAJ funkciju i da se ocitaju iz json fajl jana
+        self.trenutna_boja_P1 = self.clr[0][0]
+        self.trenutna_boja_P2 = self.clr[n - 1][n - 1]
 
         self._ekran_igre()
 
@@ -491,10 +498,40 @@ class IgraGUI:
         if self.dozvoljene is not None and self.paleta[boja] not in self.dozvoljene:
             self.poruka.config(text=f"Boja {boja} nije dozvoljena.")
             return
-
         # ovde ide primena poteza kad bude gotovo
-        self.poruka.config(text=f"Izabrana je boja {boja}.")
+        izabrana_boja = self.paleta[boja]
+        if self.na_potezu == P1:
+            self.trenutna_boja_P1 = izabrana_boja
+        else:
+            self.trenutna_boja_P2 = izabrana_boja
 
+        red = []
+        for i in range(self.n):
+            for j in range(self.n):
+                if self.vlasnici[i][j] == self.na_potezu:
+                    self.clr[i][j] = izabrana_boja
+                    red.append((i,j))
+
+        while red:
+            r,c = red.pop(0)
+            for si,sj in get_susedni(self.n,r,c):
+                #ovde verovatno treba da se stavi priorizacija ako je vlasnik drugi igrac(za AI)
+                if self.vlasnici[si][sj] != self.na_potezu and self.clr[si][sj] == izabrana_boja:
+                    self.vlasnici[si][sj] = self.na_potezu
+                    red.append((si,sj))
+
+        self.na_potezu = P2 if self.na_potezu == P1 else P1
+        self.dozvoljene = get_potezi(self.clr, self.vlasnici, self.na_potezu)
+
+        self.prikazi()
+
+        pobednik = proveri_kraj(self.clr, self.vlasnici, self.na_potezu)
+        if pobednik is not None:
+            self.poruka.config(text=f"Kraj igre! Pobednik je P{pobednik}!")
+            self.dozvoljene = []  # Zakljucavam paletu(kraj)
+            self._crtaj_paletu()
+            return
+        self.poruka.config(text=f"Izabrana je boja {boja}.")
 
 def main():
     aplikacija = IgraGUI()
