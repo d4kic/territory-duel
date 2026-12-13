@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import filedialog
 import random
 import json
 
@@ -284,6 +285,11 @@ class IgraGUI:
             okvir, text="Start", width=12, command=self._start
         ).grid(row=7, column=0, columnspan=3, pady=(10, 0))
 
+        #dugme za ucitavanje stare igre
+        tk.Button(
+            okvir, text="Ucitaj igru", width=12, command=self._ucitaj_igru
+        ).grid(row=8, column=0, columnspan=3, pady=(5, 0))
+
     def _osvezi_izbor_tipa(self):
         stanje = "disabled" if self.rezim_var.get() == DVA_COVEKA else "normal"
         self.rb_covek.config(state=stanje)
@@ -312,14 +318,7 @@ class IgraGUI:
         self.k = k
 
         prvi = self.prvi_var.get()
-        drugi = P2 if prvi == P1 else P1
-
-        if self.rezim_var.get() == DVA_COVEKA:
-            self.tipovi = {P1: COVEK, P2: COVEK}
-        else:
-            prvi_tip = self.tip_var.get()
-            drugi_tip = RACUNAR if prvi_tip == COVEK else COVEK
-            self.tipovi = {prvi: prvi_tip, drugi: drugi_tip}
+        self._postavi_tipove()
 
         self.na_potezu = prvi
         self.paleta = PALETA_BOJA[:k]
@@ -332,6 +331,52 @@ class IgraGUI:
         self.trenutna_boja_P2 = self.clr[n - 1][n - 1]
 
         self._ekran_igre()
+
+    def _postavi_tipove(self):
+        prvi = self.prvi_var.get()
+        drugi = P2 if prvi == P1 else P1
+
+        if self.rezim_var.get() == DVA_COVEKA:
+            self.tipovi = {P1: COVEK, P2: COVEK}
+        else:
+            prvi_tip = self.tip_var.get()
+            drugi_tip = RACUNAR if prvi_tip == COVEK else COVEK
+            self.tipovi = {prvi: prvi_tip, drugi: drugi_tip}
+
+    #ucitavanje i cuvanje
+
+    def _ucitaj_igru(self):
+        putanja = filedialog.askopenfilename(filetypes=[("JSON", "*.json")])
+        if not putanja:
+            return
+
+        try:
+            rezultat = ucitaj(putanja)
+        except (OSError, json.JSONDecodeError):
+            rezultat = None
+
+        if rezultat is None:
+            self.greska.config(text="Neispravan fajl.")
+            return
+
+        self.paleta, self.clr, self.vlasnici, self.na_potezu = rezultat
+        self.n = len(self.clr)
+        self.k = len(self.paleta)
+
+        self._postavi_tipove()
+        self.dozvoljene = get_potezi(self.clr, self.vlasnici, self.na_potezu)
+
+        self._ekran_igre()
+
+    def _sacuvaj_igru(self):
+        putanja = filedialog.asksaveasfilename(
+            defaultextension=".json", filetypes=[("JSON", "*.json")]
+        )
+        if not putanja:
+            return
+
+        sacuvaj(putanja, self.clr, self.vlasnici, self.na_potezu, self.paleta)
+        self.poruka.config(text="Igra sacuvana.")
 
     #main ekran
 
@@ -380,6 +425,12 @@ class IgraGUI:
 
         tk.Button(
             self.root, text="Nova igra", command=self._ekran_parametara
+        ).pack(pady=(5, 0))
+
+        # Sacuvaj igru
+
+        tk.Button(
+            self.root, text="Sacuvaj", command=self._sacuvaj_igru
         ).pack(pady=(5, 10))
 
         self.prikazi()
