@@ -1,6 +1,8 @@
 # territory-duel
-### TODO
-- Funkcija koja menja stanje igre nakon izbora boje.
-- Realizovati odigravanje partije izmedju dva igraca.
-- Funkcije za pamcenje trenutnog stanja igre u datoteku.
-- Funkcije za ucitavanje prethodno sacuvanog stanja igre iz datoteke.
+### TODO Faza III
+- MinMax algoritam sa odsecanjem:
+    - Vraca boju koju racunar treba da izabere
+    - Ulaz: trenutno stanje igre, igrac na potezu, maksimalna dubina trazenja
+- Funkcije koje omogucavaju igru coveka i racunara
+- Heuristicka funkcija koja vrsi procenu stanja igre na osnovu trenutnog stanja table (pobednicko stanje najveca ocena, izgubljeno najmanja)
+- Dokument za Fazu III
